@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ten-formulas"
+version = "1.0.0"
+description = "Machine learning in 10 formulas, from linear regression to attention, from scratch in NumPy."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mahdi Saeedian" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "matplotlib>=3.9", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+demo = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff==0.16.9"]
+
+[project.scripts]
+ten-formulas = "ten_formulas.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mahdisaeedian/machine-learning-in-10-formulas"
+
+[tool.setuptools.packages.find]
+include = ["ten_formulas*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "D", "B", "UP"]
+# N803, N806: X, K and W follow the mathematical notation.
+# B905: zip() is used only on sequences of equal length.
+ignore = ["N803", "N806", "B905", "D203", "D213", "D413"]
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"]
