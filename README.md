@@ -32,7 +32,7 @@ scikit-learn supplies toy datasets and nothing else. The normal equations, backp
 | 9 | [Perceptron](#9-perceptron) | Classification | Convergence, and failure on XOR |
 | 10 | [Attention](#10-attention) | Sequence modeling | What a head learns, and why scores are scaled |
 
-Then: [Design decisions](#design-decisions), [How correctness is checked](#how-correctness-is-checked), [Known limits](#known-limits), [Textbooks](#textbooks).
+Then: [Which one to use](#which-one-to-use), [Design decisions](#design-decisions), [How correctness is checked](#how-correctness-is-checked), [Known limits](#known-limits), [Textbooks](#textbooks).
 
 ## Quick Start
 
@@ -533,6 +533,25 @@ Language models stack many such heads. Models that generate text also apply a ca
 - Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). [Attention is all you need](https://arxiv.org/abs/1706.03762). *Advances in Neural Information Processing Systems*, 30.
 
 ---
+
+## Which one to use
+
+Start with the simplest row that fits. Move to a more complex one only if it wins on held-out data by more than the results vary between folds.
+
+| Concept | Use it when | Avoid it when | How to test it |
+|---|---|---|---|
+| Linear regression | The target is a number, effects are roughly straight lines, and each coefficient must be explained | Effects are strongly curved, a few outliers dominate, or features nearly repeat each other | Error on held-out data against always predicting the mean, plus a residual plot |
+| Logistic regression | The outcome is yes or no, and you need a probability and a readable baseline | The boundary is clearly curved and no feature captures it | Log loss and a calibration curve. Set the cutoff from the cost of each error, not at 0.5 by habit |
+| PCA | Many correlated numeric features need compressing or plotting | The original features must stay readable, or the structure is curved | Fit on training data only, after scaling. Compare the final model with and without it |
+| Neural networks | There is a lot of data and the pattern is complex, as in images, audio or text | The data is a small table, or every decision must be explained | Several random seeds, a validation curve, and a simple baseline beside it |
+| K-nearest neighbors | The data is small, has few features, and distance means something | There are many features or many rows, because every prediction searches the data | Cross-validate k, with scaling done inside each fold |
+| Naive Bayes | You need a fast baseline with little data. Text usually needs the multinomial version, not the Gaussian one built here | You need trustworthy probabilities and the features depend on each other | F1 score plus a calibration curve, since its probabilities are often too confident |
+| Gradient descent | No closed-form solution exists, or there are too many parameters for one | A direct solution is cheap, as in small linear regression | Plot the loss for several learning rates and check the gradients numerically |
+| SVM (RBF kernel) | The data is small or medium and the boundary is curved | There are many tens of thousands of rows, or you need probabilities directly | Cross-validate C and gamma together, with scaling inside each fold |
+| Perceptron | You are learning how a linear classifier updates, or the classes separate cleanly | The classes overlap, because it never settles | Count mistakes per pass, and compare with logistic regression |
+| Attention | The data is a sequence and distant items affect each other | The data is a small table, or sequences are very long, because cost grows with the square of the length | A baseline that ignores order, and sequences longer than those seen in training |
+
+Two mistakes spoil most of these tests: letting the test data influence scaling or feature selection, and splitting rows at random when they belong to the same person, title or time period.
 
 ## Design decisions
 
